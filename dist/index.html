@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<meta name="description" content="输入检测视野和最小特征，试配工业相机、镜头与工作距离，在浏览器中检查 STEP 工件取景。">
+<title>SYZIX ROBOTICS · 智能光学选型助手</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="engine.js">
+<link rel="preload" href="camera-current.png" as="image">
+<link rel="preload" href="lens-current.png" as="image">
+</head>
+<body>
+<header>
+  <div class="brand" aria-label="SYZIX ROBOTICS">SYZIX ROBOTICS</div>
+  <nav aria-label="选型方式">
+    <button id="auto" aria-pressed="true" aria-label="智能选型" title="设置目标与安装条件"><i data-i="spark"></i>智能选型</button>
+    <button id="manual" aria-pressed="false" title="调节工作距离、光圈与焦点"><i data-i="adjust"></i>手动试配</button>
+  </nav>
+  <div class="top-actions">
+    <button id="openFile" title="导入本地 STEP 工件"><i data-i="cube"></i><span>导入 STEP</span></button>
+    <button id="fileMenu" aria-label="工件与样图" title="工件与样图"><i data-i="down"></i></button>
+    <span class="split"></span><button id="guide" title="操作说明" aria-label="操作说明"><i data-i="help"></i></button>
+  </div>
+</header>
+<main>
+  <div id="bench">
+    <canvas id="threads" aria-hidden="true"></canvas>
+    <section class="roller cam" id="camRoll" aria-label="相机滚轮"></section>
+    <section id="chart" aria-label="光学选型图谱">
+      <canvas id="graph" aria-label="相机、分辨率、镜头、光圈、视野与采样的联动图谱"></canvas>
+      <div id="sectors"></div>
+      <div id="wd" role="slider" tabindex="0" aria-label="工作距离，毫米" aria-valuemin="1" aria-valuemax="10000" title="拖动、滚动或用方向键调节。点击数字直接输入">
+        <span class="wd-title">工作距离</span>
+        <button class="value" id="editWD" title="输入工作距离"><canvas id="led"></canvas><span>mm</span></button>
+        <button id="range" title="查看可用距离和计算依据"></button>
+      </div>
+      <div id="space">
+        <div id="center"></div>
+        <div class="space-title"><button id="viewSelect" title="切换观察方向"><i data-i="cube"></i><span>等轴测</span><i data-i="down"></i></button><button id="resetView" aria-label="复位观察视角" title="复位观察视角"><i data-i="reset"></i></button></div>
+        <span id="faceLabel"></span>
+        <div class="space-actions"><button id="pose"><i data-i="move"></i>调整机位</button><button id="finish"><i data-i="check"></i>完成</button></div>
+      </div>
+    </section>
+    <section class="roller lens" id="lensRoll" aria-label="镜头滚轮"></section>
+  </div>
+  <aside id="output">
+    <div id="monitor">
+      <div class="monitor-head">
+        <h1><span class="dot"></span><span id="pictureName">模拟成像</span></h1>
+        <button id="source" title="切换计算依据"></button>
+        <div class="spacer"></div>
+        <button id="toggleSpace" title="三维选面" aria-label="三维选面"><i data-i="cube"></i></button>
+        <button id="expand" title="放大预览" aria-label="放大预览"><i data-i="expand"></i></button>
+      </div>
+      <div id="frame">
+        <div id="preview" title="点选工件表面对焦"></div>
+        <div id="plane"></div>
+        <canvas id="vignette"></canvas>
+        <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+        <div id="frameInfo" hidden></div>
+        <div id="crosshair" hidden></div>
+      </div>
+      <div class="numbers"><button id="fov" title="视野与覆盖"></button><button id="px" title="采样与物方分辨率"></button></div>
+      <div class="zoombar"><button id="zoomOut" aria-label="缩小"><i data-i="minus"></i></button><button id="zoomReset">100%</button><button id="zoomIn" aria-label="放大"><i data-i="plus"></i></button><small>滚轮缩放，拖动平移，点击对焦</small></div>
+    </div>
+    <div id="dock" hidden></div>
+    <button class="targets" id="targets" title="编辑选型需求">
+      <span><span class="hint">目标视野 <i data-i="edit"></i></span><span id="size"></span></span>
+      <span><span class="hint" id="featureLabel">特征采样</span><span id="feature"></span></span>
+    </button>
+    <div id="sceneRow" hidden><button id="sceneWd"><span class="hint">工作距离</span><span></span></button><button id="scenePose"><span class="hint">相机偏角</span><span></span></button></div>
+    <div id="notice" hidden></div>
+    <div class="lower"><button id="compare" title="调整后可按住空格或此按钮查看上次配置"><i data-i="compare"></i><span>按住对比</span><kbd>空格</kbd></button><button id="evidence"><i data-i="list"></i>选型依据</button></div>
+  </aside>
+</main>
+<div id="overlay" hidden></div>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet-head"><h2 id="sheetTitle"></h2><button id="close" aria-label="关闭"><i data-i="close"></i></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="drop" hidden><i data-i="cube"></i>松开以导入 STEP 或平面样图</div>
+<input id="step" type="file" accept=".step,.stp" hidden>
+<input id="image" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>

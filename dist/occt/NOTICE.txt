@@ -1,0 +1,9 @@
+occt-import-js 0.0.23, distributed unmodified from its npm package
+https://www.npmjs.com/package/occt-import-js/v/0.0.23
+Source and build files: https://github.com/kovacsv/occt-import-js
+License: license.occt-import-js.txt
+
+Open CASCADE Technology (included in occt-import-js.wasm)
+https://dev.opencascade.org/
+Source: https://github.com/Open-Cascade-SAS/OCCT
+License: license.occt.txt
